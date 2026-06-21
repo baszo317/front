@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>妙算系統｜人流預測</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.chart-area {
+  width: 100%; height: 200px;
+  background: var(--bg-card-2);
+  border-radius: var(--radius);
+  position: relative; overflow: hidden;
+}
+.chart-svg { width: 100%; height: 100%; }
+.metric-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 0; border-bottom: 1px solid var(--border-dim);
+}
+.metric-row:last-child { border-bottom: none; }
+.metric-label { font-size: 12px; color: var(--text-sec); }
+.metric-value { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; }
+.compare-bar-wrap { margin-top: 6px; }
+.compare-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+}
+.compare-label { font-size: 11px; color: var(--text-dim); width: 32px; flex-shrink: 0; }
+.compare-bar-bg { flex: 1; height: 8px; background: var(--bg-card-2); border-radius: 4px; overflow: hidden; }
+.compare-bar-fill { height: 100%; border-radius: 4px; }
+.compare-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; width: 36px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-logo">
+        <div class="logo-icon">妙算</div>
+        <div class="logo-text">
+          <div class="logo-name">妙算系統</div>
+          <div class="logo-sub">智慧人流與決策分析</div>
+        </div>
+        <button class="sidebar-toggle" aria-label="收合側欄">‹</button>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section-label">主要功能</div>
+        <a href="index.html" class="nav-item" data-label="系統首頁">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <span class="nav-label">系統首頁</span>
+        </a>
+        <a href="surveillance.html" class="nav-item" data-label="即時監控">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.277A1 1 0 0121 8.645v6.71a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></span>
+          <span class="nav-label">即時監控</span>
+        </a>
+        <a href="analytics.html" class="nav-item active" data-label="人流預測">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+          <span class="nav-label">人流預測</span>
+        </a>
+        <a href="resources.html" class="nav-item" data-parent="sub-resources" data-label="資源規劃">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <span class="nav-label">資源規劃</span>
+          <span class="nav-chevron">›</span>
+        </a>
+        <div class="nav-sub" id="sub-resources">
+          <a href="resources.html#volunteer" class="nav-sub-item"><span class="nav-sub-dot"></span>志工人力配置</a>
+          <a href="resources.html#supply" class="nav-sub-item"><span class="nav-sub-dot"></span>物資備品建議</a>
+          <a href="resources.html#export" class="nav-sub-item"><span class="nav-sub-dot"></span>規劃報表匯出</a>
+        </div>
+        <div class="nav-section-label" style="margin-top:4px;">AI 助理</div>
+        <a href="chat.html" class="nav-item" data-label="決策支援">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
+          <span class="nav-label">決策支援</span>
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span class="status-text">系統運作正常 · 即時同步中</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">人流預測分析</div>
+        <div class="page-subtitle">回歸模型預測 · 歷史趨勢對比 · 信賴係數指標</div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-badge">模型：M-CNN-01</span>
+        <div class="avatar">管</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- CONTROLS -->
+      <div class="card" style="padding:14px 20px; margin-bottom:16px;">
+        <div style="display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap;">
+          <div style="flex:1; min-width:150px;">
+            <label class="form-label">目標預測日期</label>
+            <input class="form-control" type="date" value="2026-06-20" />
+          </div>
+          <div style="flex:1; min-width:150px;">
+            <label class="form-label">活動類型</label>
+            <select class="form-control">
+              <option>天赦日</option>
+              <option>元宵節</option>
+              <option>登高比賽</option>
+              <option>乞龜活動</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:150px;">
+            <label class="form-label">比較基準</label>
+            <select class="form-control">
+              <option>2025 同性質活動</option>
+              <option>2024 同性質活動</option>
+              <option>近三年平均</option>
+            </select>
+          </div>
+          <button class="btn btn-gold" style="height:36px; flex-shrink:0;">執行預測</button>
+        </div>
+      </div>
+
+      <div class="grid-21" style="align-items:start;">
+
+        <!-- LEFT: CHARTS -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card" style="padding:16px;">
+            <div class="section-header" style="margin-bottom:12px;">
+              <div class="section-title">人流預測折線圖</div>
+              <div style="display:flex; gap:10px; align-items:center; font-size:11px; color:var(--text-dim);">
+                <span style="display:flex;align-items:center;gap:4px;"><span style="width:16px;height:2px;background:var(--teal);display:inline-block;border-radius:2px;"></span>預測值</span>
+                <span style="display:flex;align-items:center;gap:4px;"><span style="width:16px;height:2px;background:var(--gold);display:inline-block;border-radius:2px;"></span>去年實際</span>
+                <span style="display:flex;align-items:center;gap:4px;"><span style="width:16px;height:8px;background:rgba(30,158,148,0.1);display:inline-block;border-radius:2px;"></span>信賴區間</span>
+              </div>
+            </div>
+            <div class="chart-area">
+              <svg class="chart-svg" viewBox="0 0 600 200" preserveAspectRatio="none">
+                <line x1="0" y1="50" x2="600" y2="50" stroke="rgba(0,0,0,0.05)" stroke-width="1"/>
+                <line x1="0" y1="100" x2="600" y2="100" stroke="rgba(0,0,0,0.05)" stroke-width="1"/>
+                <line x1="0" y1="150" x2="600" y2="150" stroke="rgba(0,0,0,0.05)" stroke-width="1"/>
+                <path d="M0,140 C60,130 120,110 180,95 C240,80 300,50 360,35 C420,20 480,30 600,40 L600,80 C480,65 420,55 360,70 C300,85 240,115 180,130 C120,145 60,160 0,170 Z" fill="rgba(30,158,148,0.08)"/>
+                <path d="M0,155 C60,145 120,125 180,110 C240,95 300,65 360,50 C420,35 480,45 600,55" fill="none" stroke="#1E9E94" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M0,160 C60,155 120,140 180,120 C240,100 300,80 360,65 C420,55 480,60 600,70" fill="none" stroke="#C8861A" stroke-width="1.5" stroke-dasharray="6 3" stroke-linecap="round"/>
+                <line x1="240" y1="0" x2="240" y2="200" stroke="rgba(200,134,26,0.35)" stroke-width="1" stroke-dasharray="4 2"/>
+                <text x="246" y="16" font-size="9" fill="#C8861A" font-family="JetBrains Mono">現在</text>
+              </svg>
+              <div style="display:flex; justify-content:space-between; padding:4px 8px 0; font-size:9px; color:var(--text-dim); font-family:'JetBrains Mono',monospace;">
+                <span>08:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>18:00</span><span>20:00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:16px;">
+            <div class="section-header" style="margin-bottom:12px;">
+              <div class="section-title">同性質活動對比（預期 vs 實際）</div>
+            </div>
+            <div class="compare-bar-wrap">
+              <div class="compare-row">
+                <div class="compare-label">今年</div>
+                <div class="compare-bar-bg"><div class="compare-bar-fill" style="width:82%;background:linear-gradient(90deg,#1A8078,var(--teal));"></div></div>
+                <div class="compare-val" style="color:var(--teal);">4,120</div>
+              </div>
+              <div class="compare-row">
+                <div class="compare-label">去年</div>
+                <div class="compare-bar-bg"><div class="compare-bar-fill" style="width:71%;background:linear-gradient(90deg,#A8700F,var(--gold));"></div></div>
+                <div class="compare-val" style="color:var(--gold);">3,560</div>
+              </div>
+              <div class="compare-row">
+                <div class="compare-label">前年</div>
+                <div class="compare-bar-bg"><div class="compare-bar-fill" style="width:58%;background:linear-gradient(90deg,#C0C8D5,#8A9BB5);"></div></div>
+                <div class="compare-val" style="color:var(--text-sec);">2,900</div>
+              </div>
+            </div>
+            <div class="alert-bar info" style="margin-top:12px; margin-bottom:0; font-size:11px;">
+              今年預測人次較去年成長 <strong>+15.7%</strong>，建議增加 12 名志工備援人力
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: METRICS -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card" style="padding:16px; text-align:center;">
+            <div class="section-title" style="justify-content:center; margin-bottom:16px;">模型信賴係數</div>
+            <svg viewBox="0 0 120 70" width="120" height="70" style="margin:0 auto; display:block;">
+              <path d="M10,60 A50,50 0 0,1 110,60" stroke="var(--border-dim)" stroke-width="10" fill="none" stroke-linecap="round"/>
+              <path d="M10,60 A50,50 0 0,1 110,60" stroke="url(#gaugeGrad)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="24"/>
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#1E9E94"/>
+                  <stop offset="100%" stop-color="#C8861A"/>
+                </linearGradient>
+              </defs>
+              <text x="60" y="55" text-anchor="middle" font-size="17" font-weight="700" fill="#C8861A" font-family="JetBrains Mono">92.5</text>
+              <text x="60" y="66" text-anchor="middle" font-size="8" fill="var(--text-dim)" font-family="sans-serif">%</text>
+            </svg>
+            <div style="font-size:11px; color:var(--text-dim); margin-top:8px;">模型 M-CNN-01 · 高信賴度</div>
+            <div style="display:inline-flex; margin-top:8px;" class="badge badge-teal">信心良好</div>
+          </div>
+
+          <div class="card" style="padding:16px;">
+            <div class="section-title" style="margin-bottom:12px;">預測指標</div>
+            <div class="metric-row">
+              <span class="metric-label">預測峰值人數</span>
+              <span class="metric-value" style="color:var(--gold-dim);">4,120 人</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">預計到達時段</span>
+              <span class="metric-value" style="color:var(--teal);">14:00 – 15:30</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">信賴區間</span>
+              <span class="metric-value" style="color:var(--text-sec);">3,710 – 4,580</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">模型誤差率</span>
+              <span class="metric-value" style="color:var(--green);">± 7.5%</span>
+            </div>
+          </div>
+
+          <div class="card" style="padding:16px;">
+            <div class="section-title" style="margin-bottom:12px;">資源建議</div>
+            <div style="font-size:12px; color:var(--text-sec); line-height:2;">
+              <div>建議志工人力：<strong style="color:var(--gold-dim);">86 人</strong></div>
+              <div>便當預備數量：<strong style="color:var(--gold-dim);">4,300 份</strong></div>
+              <div>大眾運輸推播：<strong style="color:var(--teal);">建議 13:30 起</strong></div>
+            </div>
+            <button class="btn btn-gold" style="width:100%; margin-top:12px; justify-content:center;">
+              同步至資源規劃
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="shared.js" defer></script>
+</body>
+</html>

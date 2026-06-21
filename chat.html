@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>妙算系統｜決策支援</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.typing-dots span {
+  display: inline-block;
+  width: 5px; height: 5px;
+  background: var(--teal);
+  border-radius: 50%; margin: 0 1px;
+  animation: bounce 1.2s infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce {
+  0%,80%,100% { transform: translateY(0); opacity:0.5; }
+  40% { transform: translateY(-5px); opacity:1; }
+}
+.quick-prompt {
+  padding: 6px 12px;
+  border: 1px solid var(--border-dim);
+  border-radius: 20px;
+  font-size: 11px; color: var(--text-sec);
+  cursor: pointer; white-space: nowrap;
+  background: transparent; font-family: inherit;
+  transition: all 0.2s;
+}
+.quick-prompt:hover {
+  border-color: var(--gold);
+  color: var(--gold-dim);
+  background: var(--gold-glow);
+}
+.context-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px;
+  background: var(--teal-glow);
+  border: 1px solid rgba(30,158,148,0.2);
+  border-radius: 20px; font-size: 10px; color: var(--teal);
+  margin-right: 5px; margin-bottom: 5px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-logo">
+        <div class="logo-icon">妙算</div>
+        <div class="logo-text">
+          <div class="logo-name">妙算系統</div>
+          <div class="logo-sub">智慧人流與決策分析</div>
+        </div>
+        <button class="sidebar-toggle" aria-label="收合側欄">‹</button>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section-label">主要功能</div>
+        <a href="index.html" class="nav-item" data-label="系統首頁">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <span class="nav-label">系統首頁</span>
+        </a>
+        <a href="surveillance.html" class="nav-item" data-label="即時監控">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.277A1 1 0 0121 8.645v6.71a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></span>
+          <span class="nav-label">即時監控</span>
+        </a>
+        <a href="analytics.html" class="nav-item" data-label="人流預測">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+          <span class="nav-label">人流預測</span>
+        </a>
+        <a href="resources.html" class="nav-item" data-parent="sub-resources" data-label="資源規劃">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <span class="nav-label">資源規劃</span>
+          <span class="nav-chevron">›</span>
+        </a>
+        <div class="nav-sub" id="sub-resources">
+          <a href="resources.html#section-volunteer" class="nav-sub-item"><span class="nav-sub-dot"></span>志工人力配置</a>
+          <a href="resources.html#section-supply" class="nav-sub-item"><span class="nav-sub-dot"></span>物資備品建議</a>
+          <a href="resources.html#section-export" class="nav-sub-item"><span class="nav-sub-dot"></span>規劃報表匯出</a>
+        </div>
+        <div class="nav-section-label" style="margin-top:4px;">AI 助理</div>
+        <a href="chat.html" class="nav-item active" data-label="決策支援">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
+          <span class="nav-label">決策支援</span>
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span class="status-text">系統運作正常 · 即時同步中</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">LLM 決策支援助理</div>
+        <div class="page-subtitle">語意應變 · 極端事件諮詢 · AI 智慧建議</div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-badge">模型就緒</span>
+        <div class="avatar">管</div>
+      </div>
+    </div>
+
+    <div style="flex:1; display:flex; overflow:hidden;">
+
+      <!-- CHAT HISTORY SIDEBAR -->
+      <div class="chat-history">
+        <div class="chat-hist-title">對話紀錄</div>
+        <div class="chat-hist-item active">
+          <div>端午節人流疏導對策</div>
+          <div class="chat-hist-date">2026-06-20 今天</div>
+        </div>
+        <div class="chat-hist-item">
+          <div>正品緊缺如何緊急採購</div>
+          <div class="chat-hist-date">2026-06-19</div>
+        </div>
+        <div class="chat-hist-item">
+          <div>暴雨天應變計畫</div>
+          <div class="chat-hist-date">2026-06-15</div>
+        </div>
+        <div class="chat-hist-item">
+          <div>元宵節資源配置諮詢</div>
+          <div class="chat-hist-date">2026-02-03</div>
+        </div>
+        <div style="margin-top:10px; padding:0 2px;">
+          <button class="btn btn-outline" style="width:100%; justify-content:center; font-size:11px;">+ 新增對話</button>
+        </div>
+        <div style="margin-top:14px; padding:10px; background:var(--bg-card-2); border-radius:var(--radius); border:1px solid var(--border-dim);">
+          <div style="font-size:9.5px; color:var(--text-dim); margin-bottom:6px; font-weight:700; letter-spacing:0.08em;">已注入系統資料</div>
+          <span class="context-chip">即時人流</span>
+          <span class="context-chip">今日活動</span>
+          <span class="context-chip">物資庫存</span>
+          <span class="context-chip">志工配置</span>
+        </div>
+      </div>
+
+      <!-- CHAT MAIN -->
+      <div class="chat-main">
+        <div class="chat-messages">
+          <div class="msg ai">
+            <div class="msg-avatar">AI</div>
+            <div>
+              <div style="font-size:10px; color:var(--text-dim); margin-bottom:4px; padding-left:2px;">妙算 AI · 14:22</div>
+              <div class="msg-bubble">
+                您好，我是妙算智慧決策助理。已讀取今日天赦日活動即時資料，包含目前人流 <strong style="color:var(--gold);">2,847 人</strong>、正殿擁擠度 <strong style="color:var(--red);">87%</strong>，以及物資庫存狀況。請問有什麼應變決策需要協助分析？
+              </div>
+            </div>
+          </div>
+
+          <div class="msg user">
+            <div class="msg-avatar">管</div>
+            <div>
+              <div style="font-size:10px; color:var(--text-dim); margin-bottom:4px; text-align:right; padding-right:2px;">管理員 · 14:23</div>
+              <div class="msg-bubble">後殿現在過載怎麼辦？紅龍已經排到廣場了</div>
+            </div>
+          </div>
+
+          <div class="msg ai">
+            <div class="msg-avatar">AI</div>
+            <div>
+              <div style="font-size:10px; color:var(--text-dim); margin-bottom:4px; padding-left:2px;">妙算 AI · 14:23</div>
+              <div class="msg-bubble">
+                根據目前正殿人數（870人，87% 容量）及廣場動線回堵情況，建議立即執行以下措施：<br><br>
+                <strong style="color:var(--gold);">① 啟動 B 方案導流</strong><br>
+                將新進信眾引導至偏殿（目前僅 28% 容量），派遣機動組 6 人在廣場北側設置導流指示。<br><br>
+                <strong style="color:var(--teal);">② 更新告示牌訊息</strong><br>
+                SIGN-01、SIGN-02 同步推播：「正殿人潮較多，請先往偏殿參拜，感謝配合」<br><br>
+                <strong style="color:var(--text-sec);">③ 預估緩解時間</strong><br>
+                若導流成功，預估 20–30 分鐘後正殿降至 70% 以下。
+              </div>
+            </div>
+          </div>
+
+          <div class="msg user">
+            <div class="msg-avatar">管</div>
+            <div>
+              <div style="font-size:10px; color:var(--text-dim); margin-bottom:4px; text-align:right; padding-right:2px;">管理員 · 14:25</div>
+              <div class="msg-bubble">好，另外正品禮盒只剩168件，要怎麼處理？</div>
+            </div>
+          </div>
+
+          <div class="msg ai">
+            <div class="msg-avatar">AI</div>
+            <div>
+              <div style="font-size:10px; color:var(--text-dim); margin-bottom:4px; padding-left:2px;">妙算 AI · 思考中…</div>
+              <div class="msg-bubble" style="padding:12px 16px;">
+                <div class="typing-dots"><span></span><span></span><span></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="quick-prompt">暴雨緊急應變</button>
+          <button class="quick-prompt">產出今日活動報告</button>
+          <button class="quick-prompt">調整志工排班</button>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea class="chat-input" rows="2" placeholder="輸入應變問題，例如：停電時如何處理現場人流？"></textarea>
+          <button class="chat-send">傳送</button>
+        </div>
+
+        <div style="font-size:10px; color:var(--text-dim); text-align:center; margin-top:8px;">
+          AI 建議僅供參考，最終決策請由現場管理人員確認 ·
+          <span style="color:var(--gold); cursor:pointer;">下載對話紀錄</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="shared.js" defer></script>
+</body>
+</html>

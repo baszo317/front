@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>妙算系統｜即時監控</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.zone-selector {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.zone-btn {
+  padding: 5px 14px; border-radius: 20px;
+  font-size: 11.5px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border-dim);
+  background: transparent; color: var(--text-sec);
+  font-family: inherit; transition: all 0.2s;
+}
+.zone-btn:hover { border-color: var(--teal); color: var(--teal); }
+.zone-btn.active {
+  background: var(--teal-glow);
+  border-color: rgba(30,158,148,0.4);
+  color: var(--teal);
+}
+.cam-detail {
+  background: #ECEEF2;
+  border: 1px solid rgba(30,158,148,0.25);
+  border-radius: var(--radius-lg);
+  aspect-ratio: 16/9;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 8px;
+  position: relative; overflow: hidden;
+}
+.cam-detail-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 60%, rgba(26,31,43,0.1) 100%);
+}
+.cam-detail-info {
+  position: absolute; bottom: 12px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.ai-box {
+  position: absolute;
+  border: 1.5px solid var(--teal);
+  border-radius: 3px;
+  width: 60px; height: 50px;
+  opacity: 0.5;
+}
+.ai-label {
+  position: absolute;
+  top: -15px; left: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px; color: var(--teal);
+  white-space: nowrap;
+  background: rgba(255,255,255,0.85);
+  padding: 1px 4px; border-radius: 2px;
+}
+.stat-item {
+  display: flex; flex-direction: column;
+  align-items: center; padding: 12px;
+  background: var(--bg-card-2);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-dim);
+}
+.stat-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px; font-weight: 600;
+}
+.stat-lbl { font-size: 10px; color: var(--text-dim); margin-top: 2px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-logo">
+        <div class="logo-icon">妙算</div>
+        <div class="logo-text">
+          <div class="logo-name">妙算系統</div>
+          <div class="logo-sub">智慧人流與決策分析</div>
+        </div>
+        <button class="sidebar-toggle" aria-label="收合側欄">‹</button>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section-label">主要功能</div>
+        <a href="index.html" class="nav-item" data-label="系統首頁">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <span class="nav-label">系統首頁</span>
+        </a>
+        <a href="surveillance.html" class="nav-item active" data-label="即時監控">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.277A1 1 0 0121 8.645v6.71a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></span>
+          <span class="nav-label">即時監控</span>
+        </a>
+        <a href="analytics.html" class="nav-item" data-label="人流預測">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+          <span class="nav-label">人流預測</span>
+        </a>
+        <a href="resources.html" class="nav-item" data-parent="sub-resources" data-label="資源規劃">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          <span class="nav-label">資源規劃</span>
+          <span class="nav-chevron">›</span>
+        </a>
+        <div class="nav-sub" id="sub-resources">
+          <a href="resources.html#volunteer" class="nav-sub-item"><span class="nav-sub-dot"></span>志工人力配置</a>
+          <a href="resources.html#supply" class="nav-sub-item"><span class="nav-sub-dot"></span>物資備品建議</a>
+          <a href="resources.html#export" class="nav-sub-item"><span class="nav-sub-dot"></span>規劃報表匯出</a>
+        </div>
+        <div class="nav-section-label" style="margin-top:4px;">AI 助理</div>
+        <a href="chat.html" class="nav-item" data-label="決策支援">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
+          <span class="nav-label">決策支援</span>
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span class="status-text">系統運作正常 · 即時同步中</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">即時監控</div>
+        <div class="page-subtitle">AI 影像辨識 · 攝影機管理 · 動線追蹤</div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-badge">6 支攝影機上線</span>
+        <div class="avatar">管</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="zone-selector">
+        <button class="zone-btn active">全部區域</button>
+        <button class="zone-btn">正殿</button>
+        <button class="zone-btn">後殿</button>
+        <button class="zone-btn">廣場</button>
+        <button class="zone-btn">偏殿</button>
+        <button class="zone-btn">停車場</button>
+      </div>
+
+      <div class="grid-21" style="align-items:start;">
+
+        <!-- LEFT: MAIN CAM VIEW -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="cam-detail">
+            <div class="ai-box" style="top:35%;left:18%;"><span class="ai-label">person 0.94</span></div>
+            <div class="ai-box" style="top:40%;left:35%;width:50px;"><span class="ai-label">person 0.91</span></div>
+            <div class="ai-box" style="top:30%;left:55%;width:45px;height:55px;"><span class="ai-label">person 0.88</span></div>
+            <div class="ai-box" style="top:50%;left:70%;width:40px;height:45px;border-color:var(--gold);"><span class="ai-label" style="color:var(--gold);">crowd 0.76</span></div>
+            <div style="font-size:64px;opacity:0.06;color:var(--text-primary);">▶</div>
+            <div class="cam-detail-overlay"></div>
+            <div style="position:absolute;top:10px;left:10px;" class="cam-live">REC</div>
+            <div style="position:absolute;top:10px;right:10px; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim);">CAM-01 · 正殿入口</div>
+            <div class="cam-detail-info">
+              <div style="font-size:12px; color:var(--text-sec);">
+                <span style="color:var(--teal); font-weight:600;">AI 辨識中</span> · 偵測到 <span style="color:var(--gold); font-family:'JetBrains Mono',monospace;">47</span> 人
+              </div>
+              <span class="badge badge-red">壅塞警示</span>
+            </div>
+          </div>
+
+          <div class="cam-grid">
+            <div class="cam-cell active">
+              <div class="cam-live">REC</div>
+              <div class="cam-icon"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.277A1 1 0 0121 8.645v6.71a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></div>
+              <div class="cam-label">CAM-01 正殿入口</div>
+              <div class="cam-count">47人</div>
+            </div>
+            <div class="cam-cell">
+              <div class="cam-live">REC</div>
+              <div class="cam-icon"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.277A1 1 0 0121 8.645v6.71a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></div>
+              <div class="cam-label">CAM-02 後殿廊道</div>
+              <div class="cam-count">31人</div>
+            </div>
+            <div class="cam-cell">
+              <div class="cam-live">REC</div>
+              <div class="cam-icon"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.277A1 1 0 0121 8.645v6.71a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></div>
+              <div class="cam-label">CAM-03 廣場北側</div>
+              <div class="cam-count">22人</div>
+            </div>
+            <div class="cam-cell">
+              <div class="cam-live">REC</div>
+              <div class="cam-icon"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.277A1 1 0 0121 8.645v6.71a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></div>
+              <div class="cam-label">CAM-04 廣場南側</div>
+              <div class="cam-count">18人</div>
+            </div>
+            <div class="cam-cell">
+              <div class="cam-live">REC</div>
+              <div class="cam-icon"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.277A1 1 0 0121 8.645v6.71a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></div>
+              <div class="cam-label">CAM-05 偏殿出口</div>
+              <div class="cam-count">9人</div>
+            </div>
+            <div class="cam-cell">
+              <div class="cam-icon" style="opacity:0.4;"><svg viewBox="0 0 24 24" stroke="var(--red)"><path d="M15 10l4.553-2.277A1 1 0 0121 8.645v6.71a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></div>
+              <div class="cam-label" style="color:var(--red);">CAM-06 離線</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: STATS + TABLE -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card" style="padding:16px;">
+            <div class="section-title" style="margin-bottom:12px;">即時統計</div>
+            <div class="grid-2" style="gap:8px;">
+              <div class="stat-item">
+                <div class="stat-val" style="color:var(--teal);">312</div>
+                <div class="stat-lbl">過去1小時入場</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-val" style="color:var(--gold);">178</div>
+                <div class="stat-lbl">過去1小時離場</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-val" style="color:var(--green);">92%</div>
+                <div class="stat-lbl">AI辨識準確率</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-val" style="color:var(--red);">3</div>
+                <div class="stat-lbl">今日警報次數</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:16px;">
+            <div class="section-header" style="margin-bottom:10px;">
+              <div class="section-title">設備清單</div>
+              <div class="section-action">+ 新增設備</div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th>設備</th><th>位置</th><th>狀態</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>CAM-01</td><td>正殿入口</td><td><span class="badge badge-teal">上線</span></td></tr>
+                <tr><td>CAM-02</td><td>後殿廊道</td><td><span class="badge badge-teal">上線</span></td></tr>
+                <tr><td>CAM-03</td><td>廣場北側</td><td><span class="badge badge-teal">上線</span></td></tr>
+                <tr><td>CAM-04</td><td>廣場南側</td><td><span class="badge badge-teal">上線</span></td></tr>
+                <tr><td>CAM-05</td><td>偏殿出口</td><td><span class="badge badge-teal">上線</span></td></tr>
+                <tr><td>CAM-06</td><td>停車場入口</td><td><span class="badge badge-red">離線</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card" style="padding:16px;">
+            <div class="section-title" style="margin-bottom:10px;">告示牌控制</div>
+            <div style="margin-bottom:10px;">
+              <label class="form-label">推播訊息內容</label>
+              <input class="form-control" type="text" value="正殿人潮較多，請先前往後殿參拜" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-gold" style="flex:1;">立即推播</button>
+              <button class="btn btn-outline">清除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="shared.js" defer></script>
+</body>
+</html>
